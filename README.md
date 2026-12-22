@@ -14,4 +14,4 @@ This repository holds a Dockerfile to provide a CRON'ed execution of letsencrypt
 
 Made with ❤️ in Bavaria
 <br>
-© 2025, <a href="https://www.alexanderwolz.de"> Alexander Wolz
+© 2026, <a href="https://www.alexanderwolz.de"> Alexander Wolz

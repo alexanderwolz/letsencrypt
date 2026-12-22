@@ -1,4 +1,4 @@
-ARG CERTBOT_VERSION="v4.0.0"
+ARG CERTBOT_VERSION="v5.2.2"
 
 FROM certbot/certbot:${CERTBOT_VERSION}
 LABEL maintainer="mail@alexanderwolz.de"
