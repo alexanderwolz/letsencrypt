@@ -2,7 +2,7 @@ services:
   letsencrypt_standalone:
     container_name: letsencrypt_standalone
     hostname: letsencrypt_standalone
-    build: ../build
+    image: alexanderwolz/letsencrypt:5.12.1
     restart: unless-stopped
     environment:
       STANDALONE: true
