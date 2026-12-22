@@ -2,7 +2,7 @@ services:
   letsencrypt_webroot:
     container_name: letsencrypt_webroot
     hostname: letsencrypt_webroot
-    build: ../build
+    image: alexanderwolz/letsencrypt:5.12.1
     restart: unless-stopped
     environment:
       EMAIL: john@doe.com

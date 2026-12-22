@@ -1,4 +1,4 @@
-ARG CERTBOT_VERSION="v5.2.2"
+ARG CERTBOT_VERSION="v5.12.1"
 
 FROM certbot/certbot:${CERTBOT_VERSION}
 LABEL maintainer="mail@alexanderwolz.de"
@@ -28,6 +28,14 @@ ENV WEBROOT="/var/www/certbot"
 ENV STANDALONE=false
 ENV DATA_VOLUME=""
 ENV DATA_VOLUME_SUBFOLDER=""
+# certificate key: "ecdsa" (default) or "rsa"
+ENV KEY_TYPE="ecdsa"
+# only for rsa, e.g. 2048 (default), 3072 or 4096
+ENV RSA_KEY_SIZE=""
+# only for ecdsa, e.g. secp256r1 or secp384r1 (default: certbot's default)
+ENV ELLIPTIC_CURVE=""
+ENV CERTBOT_ARGS=""
+ENV DOCKER_RUN_ARGS=""
 
 CMD [ "/bin/bash" ]
 ENTRYPOINT ["/entrypoint.sh"]

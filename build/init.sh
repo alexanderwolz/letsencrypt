@@ -53,9 +53,15 @@ while IFS= read DOMAINS; do
         bash ./create.sh $PARAMS $DOMAINS
         if [ "$?" -ne 0 ]; then
             echo "Stopping here."
+            HAS_ERRORS=true
             break
         fi
     fi
 done <$DOMAINS_CONF
+
+if [ ! -z "$HAS_ERRORS" ]; then
+    echo "Certificate initiation failed"
+    exit 1
+fi
 
 echo "Finished certificate initiation"
