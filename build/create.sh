@@ -20,6 +20,14 @@ if [ -z $EMAIL ]; then
     exit 1
 fi
 
+case "$KEY_TYPE" in
+ecdsa | rsa) ;;
+*)
+    echo "Invalid ENV Parameter \$KEY_TYPE \"$KEY_TYPE\" (use ecdsa or rsa)"
+    exit 1
+    ;;
+esac
+
 echo "executing pre script.."
 source /config/pre.sh create
 
@@ -34,10 +42,13 @@ if [ "$STANDALONE" = true ] ; then
 else
     COMMAND="certbot certonly --non-interactive --webroot -w $WEBROOT"
 fi
-#COMMAND+=" --rsa-key-size 4096" 
-#COMMAND+=" --rsa-key-size 3072"
-## read also https://stackoverflow.com/questions/589834/what-rsa-key-length-should-i-use-for-my-ssl-certificates
-COMMAND+=" --rsa-key-size 2048"
+COMMAND+=" --key-type $KEY_TYPE"
+if [ "$KEY_TYPE" = rsa ]; then
+    ## read also https://stackoverflow.com/questions/589834/what-rsa-key-length-should-i-use-for-my-ssl-certificates
+    COMMAND+=" --rsa-key-size ${RSA_KEY_SIZE:-2048}"
+elif [ ! -z "$ELLIPTIC_CURVE" ]; then
+    COMMAND+=" --elliptic-curve $ELLIPTIC_CURVE"
+fi
 COMMAND+=" --agree-tos --expand"
 COMMAND+=" --email $EMAIL"
 

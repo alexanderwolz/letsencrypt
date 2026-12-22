@@ -156,10 +156,19 @@ for NAME in test.example.com single.example.com; do
     assert_ok "certificate exists for $NAME" run test -s "$CERT_DIR/$NAME/fullchain.pem"
 done
 assert_match "multi domain cert contains www.test.example.com" "DNS:www.test.example.com" "$(cert_info test.example.com -ext subjectAltName 2>&1)"
+assert_match "default key type is ecdsa" "id-ecPublicKey" "$(cert_info test.example.com -text 2>&1)"
 assert_match "cert was issued by pebble" "Pebble" "$(cert_info test.example.com -issuer 2>&1)"
 assert_match "pre hook ran for create" "^pre create$" "$(run cat /tmp/hooks.log 2>&1)"
 assert_match "post hook ran for create" "^post create success$" "$(run cat /tmp/hooks.log 2>&1)"
 assert_fails "standalone container is gone after run" docker inspect certbot-standalone
+
+echo
+echo "Standalone: key type"
+assert_ok "create.sh with KEY_TYPE=rsa and RSA_KEY_SIZE=3072" run env KEY_TYPE=rsa RSA_KEY_SIZE=3072 bash ./create.sh www.test.example.com
+RSA_INFO=$(cert_info www.test.example.com -text 2>&1)
+assert_match "rsa cert has key type rsa" "rsaEncryption" "$RSA_INFO"
+assert_match "rsa cert has 3072 bit key" "Public-Key: \\(3072 bit\\)" "$RSA_INFO"
+assert_fails "create.sh rejects invalid KEY_TYPE" run env KEY_TYPE=dsa bash ./create.sh single.example.com
 
 echo
 echo "Standalone: failure handling"
