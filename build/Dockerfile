@@ -1,4 +1,4 @@
-ARG CERTBOT_VERSION="v5.2.2"
+ARG CERTBOT_VERSION="v5.12.1"
 
 FROM certbot/certbot:${CERTBOT_VERSION}
 LABEL maintainer="mail@alexanderwolz.de"
@@ -28,6 +28,8 @@ ENV WEBROOT="/var/www/certbot"
 ENV STANDALONE=false
 ENV DATA_VOLUME=""
 ENV DATA_VOLUME_SUBFOLDER=""
+ENV CERTBOT_ARGS=""
+ENV DOCKER_RUN_ARGS=""
 
 CMD [ "/bin/bash" ]
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,0 +1,46 @@
+# Test setup for test.sh: runs the letsencrypt container against Pebble,
+# Let's Encrypt's own ACME test server, so no real domain/port is needed.
+services:
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    command: -config /pebble-config.json
+    environment:
+      PEBBLE_VA_NOSLEEP: 1
+      PEBBLE_WFE_NONCEREJECT: 0
+    volumes:
+      - ./pebble-config.json:/pebble-config.json:ro
+    networks:
+      - acme
+
+  letsencrypt:
+    build: ../build
+    depends_on:
+      - pebble
+    environment:
+      STANDALONE: true
+      DATA_VOLUME: letsencrypt-smoketest-certs
+      EMAIL: test@example.com
+      # use Pebble instead of the real Let's Encrypt (its TLS cert is self-signed)
+      # and skip certbot's random renew delay (up to 8 minutes when not on a TTY)
+      CERTBOT_ARGS: --server https://pebble:14000/dir --no-verify-ssl --no-random-sleep-on-renew
+      # the standalone container is started as sibling on the host's docker daemon:
+      # it has to join the test network and be reachable as the test domains
+      DOCKER_RUN_ARGS: >-
+        --network letsencrypt-smoketest
+        --network-alias test.example.com
+        --network-alias www.test.example.com
+        --network-alias single.example.com
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config:/config:ro
+      - certs:/etc/letsencrypt
+    networks:
+      - acme
+
+networks:
+  acme:
+    name: letsencrypt-smoketest
+
+volumes:
+  certs:
+    name: letsencrypt-smoketest-certs
