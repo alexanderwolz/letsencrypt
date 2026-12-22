@@ -65,19 +65,22 @@ if [ "$STANDALONE" = true ] ; then
     else
         DOCKER_RUN+=" -v \"$DATA_VOLUME:/etc/letsencrypt\" certbot/certbot:$CERTBOT_VERSION $COMMAND"
     fi
-    eval $DOCKER_RUN || exit 1
+    eval $DOCKER_RUN
 else
-    eval $COMMAND || exit 1
+    eval $COMMAND
 fi
+RESULT=$?
 
-if [ "$?" -ne 0 ]; then
+if [ "$RESULT" -ne 0 ]; then
     echo "Error while creating certificates for $DOMAINS"
-    HAS_ERRORS=true
 fi
 
+# post script is always executed, $2 tells about the outcome
 echo "executing post script.."
-source /config/post.sh create
-
-if [ ! -z "$HAS_ERRORS" ]; then
-    exit 1
+if [ "$RESULT" -eq 0 ]; then
+    source /config/post.sh create success
+else
+    source /config/post.sh create failed
 fi
+
+exit $RESULT

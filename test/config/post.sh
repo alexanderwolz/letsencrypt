@@ -1,2 +1,2 @@
 #!/bin/bash
-echo "post $1" >> /tmp/hooks.log
+echo "post $1 $2" >> /tmp/hooks.log

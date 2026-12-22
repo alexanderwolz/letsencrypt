@@ -158,15 +158,24 @@ done
 assert_match "multi domain cert contains www.test.example.com" "DNS:www.test.example.com" "$(cert_info test.example.com -ext subjectAltName 2>&1)"
 assert_match "cert was issued by pebble" "Pebble" "$(cert_info test.example.com -issuer 2>&1)"
 assert_match "pre hook ran for create" "^pre create$" "$(run cat /tmp/hooks.log 2>&1)"
-assert_match "post hook ran for create" "^post create$" "$(run cat /tmp/hooks.log 2>&1)"
+assert_match "post hook ran for create" "^post create success$" "$(run cat /tmp/hooks.log 2>&1)"
 assert_fails "standalone container is gone after run" docker inspect certbot-standalone
+
+echo
+echo "Standalone: failure handling"
+run rm -f /tmp/hooks.log
+# no network alias for this domain -> validation fails
+assert_fails "create.sh exits non-zero if certbot fails" run bash ./create.sh unknown.example.com
+assert_match "post hook ran despite failure" "^post create failed$" "$(run cat /tmp/hooks.log 2>&1)"
+run bash -c 'printf "unknown.example.com\n" > /tmp/domains.conf'
+assert_fails "init.sh exits non-zero if creation fails" run bash -c 'sed "s#/config/domains.conf#/tmp/domains.conf#" init.sh > /tmp/init-fail.sh && bash /tmp/init-fail.sh'
 
 echo
 echo "Standalone: renew"
 run rm -f /tmp/hooks.log
 assert_ok "renew.sh -d (dry run)" run bash ./renew.sh -d
 assert_match "pre hook ran for renew" "^pre renew$" "$(run cat /tmp/hooks.log 2>&1)"
-assert_match "post hook ran for renew" "^post renew$" "$(run cat /tmp/hooks.log 2>&1)"
+assert_match "post hook ran for renew" "^post renew success$" "$(run cat /tmp/hooks.log 2>&1)"
 
 SERIAL_BEFORE=$(cert_info single.example.com -serial 2>&1)
 assert_ok "renew.sh with forced renewal" run bash -c 'CERTBOT_ARGS="$CERTBOT_ARGS --force-renewal" bash ./renew.sh'

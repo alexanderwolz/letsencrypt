@@ -50,15 +50,22 @@ if [ "$STANDALONE" = true ] ; then
     else
         DOCKER_RUN+=" -v \"$DATA_VOLUME:/etc/letsencrypt\" certbot/certbot:$CERTBOT_VERSION $COMMAND"
     fi
-    eval $DOCKER_RUN || exit 1
+    eval $DOCKER_RUN
 else
-    eval $COMMAND || exit 1
+    eval $COMMAND
 fi
-
+RESULT=$?
 
 DURATION=$(($(date -u +%s)-$BEGIN))
 
+# post script is always executed, $2 tells about the outcome
 echo "executing post script.."
-source /config/post.sh renew
+if [ "$RESULT" -eq 0 ]; then
+    source /config/post.sh renew success
+    echo "Finished certificate renewal in $(($DURATION / 60)) minutes and $(($DURATION % 60)) seconds"
+else
+    source /config/post.sh renew failed
+    echo "Certificate renewal failed after $(($DURATION / 60)) minutes and $(($DURATION % 60)) seconds"
+fi
 
-echo "Finished certificate renewal in $(($DURATION / 60)) minutes and $(($DURATION % 60)) seconds"
+exit $RESULT
